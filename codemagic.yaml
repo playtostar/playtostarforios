@@ -26,7 +26,18 @@ workflows:
 
     scripts:
       - name: Install npm dependencies
-        script: npm ci
+        script: |
+          set -e
+          # 2026-12-15：本地交付包若漏带 package-lock.json，npm ci 会直接 EUSAGE 失败
+          # （Codemagic 报 "can only install with an existing package-lock.json"）。
+          # 有 lock 走 ci 保证可复现；没有则退回 install，不让整条流水线因缺 lock 挂掉。
+          if [ -f package-lock.json ]; then
+            echo ">> 使用 package-lock.json 执行 npm ci"
+            npm ci
+          else
+            echo ">> 未发现 package-lock.json，退回 npm install"
+            npm install --no-audit --no-fund
+          fi
 
       # web 产物来源（自适应两种仓库布局）：
       #  A) 独立 iOS 出包仓库（如 github.com/playtostar/playtostarforios，仓库根
