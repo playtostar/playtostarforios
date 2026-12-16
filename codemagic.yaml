@@ -137,14 +137,16 @@ workflows:
       #   1.66891 的 safeMode 被静态求值为 true，服务器改 pts-safe-mode.json 完全无效，
       #   这是本次「过审后放不开内容」的根因。改为真实远程开关 + 卡面走鸿蒙同款品牌
       #   占位图（BrandCardPlaceholder），MARKETING_VERSION 同步 1.66904）。      #   Apple 只要求递增、不允许复用，跳号无副作用。
+#   72：2026-12-16 iOS 三项修改 —— 移除顶部分享按钮 / 修复 iPhone 无主视觉 banner（仅 iPad 正常）/
+#   安全模式改用新文件 pts-safe-mode-v2.json（与已发布 1.66904 读的旧文件隔离），MARKETING_VERSION 同步 1.66905。
       #   以后同一个版本每次重传，在 Start new build 的变量里设
       #   IOS_BUILD_NO=55、56…（逐次 +1），无需重新打包。
       - name: Set build number
         script: |
           cd "$CM_BUILD_DIR/ios/App"
-          BN=${IOS_BUILD_NO:-71}
+          BN=${IOS_BUILD_NO:-72}
           agvtool new-version -all "$BN"
-          echo "本次 CFBundleVersion = $BN（默认 71；70 已上传 ASC，下次重传设 72+）"
+          echo "本次 CFBundleVersion = $BN（默认 72；71 及更早已上传 ASC，下次重传设 73+）"
 
       - name: Build IPA
         script: |
