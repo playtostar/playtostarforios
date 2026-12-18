@@ -1,0 +1,95 @@
+/* ============================================================================
+   PlayToStar 玻璃层强制兜底（原生 App 关键层）
+   目的：不依赖 CSS 变量、渐变、color-mix、backdrop-filter 或新 WebView 特性，
+   用最基础的 rgba 背景 + 描边 + 高光，保证所有 Android WebView / iOS WKWebView
+   上底栏、弹窗、浮层都有可见的半透明磨砂底板，不会退化成全透明。
+   选择器带 html body 提升优先级，覆盖主样式表中的渐变规则。
+   ============================================================================ */
+
+/* 深色主题：底栏 / 详情操作条 */
+html:not(.light-theme) body .app-bottom-nav {
+  background-color: rgba(10, 16, 60, 0.78) !important;
+  background-image: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border-top-color: rgba(255, 255, 255, 0.42) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+}
+
+html:not(.light-theme) body .app-detail-actionbar {
+  background-color: rgba(8, 12, 52, 0.80) !important;
+  background-image: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border-top-color: rgba(255, 255, 255, 0.38) !important;
+  box-shadow: 0 18px 40px -8px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+}
+
+/* 深色主题：Radix/自绘弹窗与浮层 */
+html:not(.light-theme) body [data-slot='dialog-content'],
+html:not(.light-theme) body [data-slot='alert-dialog-content'],
+html:not(.light-theme) body [data-slot='sheet-content'],
+html:not(.light-theme) body [data-slot='drawer-content'],
+html:not(.light-theme) body [data-slot='popover-content'],
+html:not(.light-theme) body [data-slot='dropdown-menu-content'],
+html:not(.light-theme) body [data-slot='dropdown-menu-sub-content'],
+html:not(.light-theme) body [data-slot='context-menu-content'],
+html:not(.light-theme) body [data-slot='context-menu-sub-content'],
+html:not(.light-theme) body [data-slot='menubar-content'],
+html:not(.light-theme) body [data-slot='menubar-sub-content'],
+html:not(.light-theme) body [data-slot='navigation-menu-content'],
+html:not(.light-theme) body [data-slot='hover-card-content'],
+html:not(.light-theme) body [data-slot='select-content'],
+html:not(.light-theme) body .app-user-menu,
+html:not(.light-theme) body .app-glass-modal,
+html:not(.light-theme) body .app-match-modal,
+html:not(.light-theme) body .share-dialog-mobile,
+html:not(.light-theme) body .filter-modal-mobile {
+  background-color: rgba(9, 14, 56, 0.84) !important;
+  background-image: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border-top-color: rgba(255, 255, 255, 0.40) !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+
+/* 浅色主题：奶白玻璃，和页面背景拉开层级，不再与底色融成一片 */
+html.light-theme body .app-bottom-nav {
+  background-color: rgba(255, 253, 246, 0.94) !important;
+  background-image: none !important;
+  border: 1px solid rgba(22, 28, 60, 0.18) !important;
+  border-top-color: rgba(255, 255, 255, 0.95) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 14px 32px rgba(22, 28, 60, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+
+html.light-theme body .app-detail-actionbar {
+  background-color: rgba(255, 252, 244, 0.94) !important;
+  background-image: none !important;
+  border-color: rgba(22, 28, 60, 0.18) !important;
+  border-top-color: rgba(255, 255, 255, 0.95) !important;
+}
+
+html.light-theme body [data-slot='dialog-content'],
+html.light-theme body [data-slot='alert-dialog-content'],
+html.light-theme body [data-slot='sheet-content'],
+html.light-theme body [data-slot='drawer-content'],
+html.light-theme body [data-slot='popover-content'],
+html.light-theme body [data-slot='dropdown-menu-content'],
+html.light-theme body [data-slot='dropdown-menu-sub-content'],
+html.light-theme body [data-slot='context-menu-content'],
+html.light-theme body [data-slot='context-menu-sub-content'],
+html.light-theme body [data-slot='menubar-content'],
+html.light-theme body [data-slot='menubar-sub-content'],
+html.light-theme body [data-slot='navigation-menu-content'],
+html.light-theme body [data-slot='hover-card-content'],
+html.light-theme body [data-slot='select-content'],
+html.light-theme body .app-user-menu,
+html.light-theme body .app-glass-modal,
+html.light-theme body .app-match-modal,
+html.light-theme body .share-dialog-mobile,
+html.light-theme body .filter-modal-mobile {
+  background-color: rgba(255, 252, 244, 0.95) !important;
+  background-image: none !important;
+  border: 1px solid rgba(22, 28, 60, 0.18) !important;
+  border-top-color: rgba(255, 255, 255, 0.95) !important;
+  box-shadow: 0 22px 52px rgba(22, 28, 60, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
