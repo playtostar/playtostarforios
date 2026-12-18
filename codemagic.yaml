@@ -141,14 +141,16 @@ workflows:
 #   安全模式改用新文件 pts-safe-mode-v2.json（与已发布 1.66904 读的旧文件隔离），MARKETING_VERSION 同步 1.66905。
 #   73：2026-12-16 iOS 与安卓 UI 全面对齐（横屏隐藏 header / 球员详情底部操作条 / 教练页·百科·热讯·卡包布局 /
 #   卡包锁区悬浮 / 卡包返回位置恢复）+ 安卓论坛详情分享按钮删除（安卓本轮不发版仅记录），MARKETING_VERSION 同步 1.66906。
+#   74：2026-12-19 基于最新 main 重建（含 25aa56f 我的方案第二增能修复、玻璃化/深梦蓝配色/浅色主题修复、
+#   iOS 升级清 WKWebView 缓存），MARKETING_VERSION 同步 1.66915。
       #   以后同一个版本每次重传，在 Start new build 的变量里设
       #   IOS_BUILD_NO=55、56…（逐次 +1），无需重新打包。
       - name: Set build number
         script: |
           cd "$CM_BUILD_DIR/ios/App"
-          BN=${IOS_BUILD_NO:-73}
+          BN=${IOS_BUILD_NO:-74}
           agvtool new-version -all "$BN"
-          echo "本次 CFBundleVersion = $BN（默认 73；72 及之前若已上传 ASC，下次重传设 74+）"
+          echo "本次 CFBundleVersion = $BN（默认 74；74 及之前若已上传 ASC，下次重传设 75+）"
 
       - name: Build IPA
         script: |
