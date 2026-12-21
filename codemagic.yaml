@@ -146,14 +146,16 @@ workflows:
 #   79：2026-12-21 对齐安卓最新版 1.66922（含 1.66919~1.66922 全部前端更新、逻辑层级返回/赛事提醒/榜单筛选、
 #   培养方案卡片重构与分享出图、球员详情 #310 修复）；iOS 专用裁剪创作授权（VITE_IOS_BUILD=1）；
 #   安全模式文件改按构建号 CODE 迭代 pts-safe-mode-c<CODE>.json（本包 c79）。MARKETING_VERSION 同步 1.66922。
+#   80：2026-12-21 修正 iPhone 竖屏首页 banner：改为与安卓同宽高比（56.31vw）并按状态栏安全高度上移，
+#   PlayToStar 字样完整露出在搜索卡片上方；安全模式文件随 CODE 使用 pts-safe-mode-c80.json。
       #   以后同一个版本每次重传，在 Start new build 的变量里设
       #   IOS_BUILD_NO=55、56…（逐次 +1），无需重新打包。
       - name: Set build number
         script: |
           cd "$CM_BUILD_DIR/ios/App"
-          BN=${IOS_BUILD_NO:-79}
+          BN=${IOS_BUILD_NO:-80}
           agvtool new-version -all "$BN"
-          echo "本次 CFBundleVersion = $BN（默认 79；79 及之前若已上传 ASC，下次重传设 80+）"
+          echo "本次 CFBundleVersion = $BN（默认 80；80 及之前若已上传 ASC，下次重传设 81+）"
 
       - name: Build IPA
         script: |

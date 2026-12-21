@@ -1,0 +1,44 @@
+PlayToStar iOS 工程交付说明（r22 · 1.66922 · c80 · 2026-12-21 23:20）
+
+一、本包口径
+- 版本：MARKETING_VERSION = 1.66922（对齐安卓最新版 1.66922 / c97）
+- 构建号：CURRENT_PROJECT_VERSION = 80（pbxproj 两处 + codemagic.yaml 默认 IOS_BUILD_NO=80，Codemagic 会再用 agvtool 写一次）
+- 前端：采用最新 main（含本轮 iPhone 首页 banner 位置修正）按 App 形态重新构建：
+  VITE_BASE=./、IS_APP_BUILD=1、VITE_IOS_BUILD=1、VITE_ENABLE_I18N=1、VITE_ENABLE_NEXT_FEATURES=1、NODE_ENV=production
+- bundle：index-CRffM3Ex.js
+  - 大小：4,344,218 B（约 4.14 MB）
+  - SHA-256：d31f48190af834253b71583464df4ea7813ceab1e76b56614655bb628b85f66f
+- index.html：title=PlayToStar，无 SEO/品牌词明文
+- 资源闭包已纳入 mp4/mp3（bt-show / st-show / epic / hit / miss）
+- www 已同步：brand / media / ladder / glass-fallback.css / runtime-config.js / routes.json / coach_ids.txt / assets
+- 已剔除 sitemap.xml、robots.txt、全部 .map、ios/App/App/public（cap sync 生成物由 Codemagic 现场再生成）
+- 未包含：node_modules / Pods / build / xcuserdata
+
+二、本版（c80）相对 c79 的差异
+1. 修正 iPhone 竖屏首页 banner 位置（本次核心）：
+   - 原因：iOS 此前复用网页的 bg-cover + 376px 高容器，hero 图被放大到约 668px 宽，PlayToStar 字样落在 y≈173~256，被搜索卡片和热门球员完全盖住。
+   - 修正：iOS 原生壳单独按与安卓相同的宽度等比尺寸绘制 hero（高度 56.31vw、宽 100vw、100% auto），
+     并用与 header 相同的状态栏安全高度（env(safe-area-inset-top) / --app-statusbar-height 取大）定位：
+     hero 图顶 = 安全高度 - 23.94vw - 10px；PlayToStar 字样完整落在状态栏下沿到搜索卡片之间的区域；
+     底部使用与安卓同款的 24vw 柔和渐变过渡到 app 底色。
+   - 网页端与安卓端布局不变；创作授权裁剪保持不变（bundle 仍不含创作授权文案与 /api/agent-access/）。
+2. 安全模式文件随构建号走：本包读取 https://playtostar.com/download/pts-safe-mode-c80.json，
+   本地缓存键为 pts_safe_mode_c80。旧版文件保持不动。
+3. 其余前端内容与 c79 一致（安卓 1.66919~1.66922 全部前端更新、培养方案卡片重构、球员详情 #310 修复等）。
+
+三、iOS 工程文件变更
+- ios/App/App.xcodeproj/project.pbxproj：CURRENT_PROJECT_VERSION 79→80（Debug/Release 两处）；MARKETING_VERSION 保持 1.66922。
+- codemagic.yaml：默认 IOS_BUILD_NO 79→80，补充 80 版本沿革注释；无预构建 www 时的回退构建保持 IS_APP_BUILD=1 VITE_IOS_BUILD=1。
+- 根目录配置文件随包全量同步；Swift 原生插件无新增改动。
+
+四、用户侧操作
+1. 解压本 zip，覆盖到 D:\github\playtostar\playtostarforios（该目录保持由用户手动更新，本轮未动）。
+2. 部署 c80 安全模式文件（内容保持放开）：
+   printf '{"safeMode": false}\n' > /www/wwwroot/playtostar.com/download/pts-safe-mode-c80.json
+3. 检查 git status 后将更新 push 到 GitHub。
+4. Codemagic 触发 iOS Release 构建（默认 c80；如 c80 已被占用，在 Start new build 变量里设 IOS_BUILD_NO=81 起递增）。
+5. 上传 App Store Connect → TestFlight 真机回归重点：
+   - iPhone 竖屏首页：PlayToStar 字样完整显示在搜索框上方，banner 位置与安卓接近；
+   - 冷启动/覆盖升级后缓存清理、个人中心无「创作授权」入口、安全模式正常放行；
+   - 球员详情页不报 #310、培养方案卡片与分享出图、微信登录、Apple 登录、相册保存、外部浏览器。
+6. 本轮只更新工程文件，不自动发版、不自动提审（按「APP 不提前部署，需真机验证」口径）。
