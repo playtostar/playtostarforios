@@ -1,0 +1,60 @@
+PlayToStar iOS 工程交付说明（r21 · 1.66922 · c79 · 2026-12-21 21:43 重做版）
+
+一、本包口径
+- 版本：MARKETING_VERSION = 1.66922（对齐安卓最新版 1.66922 / c97）
+- 构建号：CURRENT_PROJECT_VERSION = 79（pbxproj 两处 + codemagic.yaml 默认 IOS_BUILD_NO=79，Codemagic 会再用 agvtool 写一次）
+- 前端：采用最新 main（b416398 + 本轮 iOS 裁剪提交）按 App 形态重新构建：
+  VITE_BASE=./、IS_APP_BUILD=1、VITE_IOS_BUILD=1、VITE_ENABLE_I18N=1、VITE_ENABLE_NEXT_FEATURES=1、NODE_ENV=production
+- bundle：index-DzpuUrUL.js
+  - 大小：4,343,410 B（约 4.14 MB）
+  - SHA-256：d217fca7bf90a8da3757b47f2f61c43791052ef928ac9b103de21959db59c0f7
+- index.html：title=PlayToStar，无 SEO/品牌词明文
+- 资源闭包已纳入 mp4/mp3（bt-show / st-show / epic / hit / miss）
+- www 已同步：brand / media / ladder / glass-fallback.css / runtime-config.js / routes.json / coach_ids.txt / assets
+- 已剔除 sitemap.xml、robots.txt、全部 .map、ios/App/App/public（cap sync 生成物由 Codemagic 现场再生成）
+- 未包含：node_modules / Pods / build / xcuserdata
+
+二、本版（重做版）iOS 专项差异
+1. 阉割创作授权（VITE_IOS_BUILD=1 构建期裁剪）：
+   - 个人中心「创作授权」Tab 与整块组件代码不进入 iOS 包（构建期 alias 到空桩 + Tab 条件隐藏）。
+   - 已校验 bundle 不含「创作授权」文案与 /api/agent-access/ 接口路径；安卓/网页端不受影响，功能照常。
+2. 安全模式文件改为按 iOS 构建号 CODE 迭代：
+   - 本包读取 https://playtostar.com/download/pts-safe-mode-c79.json
+   - 本地缓存键同步隔离为 pts_safe_mode_c79；旧版 v1/v2/v3 文件保持不动，旧版本用户不受影响。
+   - 正常发布该文件内容为 {"safeMode": false}；提审/被投诉窗口再切为 true。缺文件时 iOS 走 fail-closed（审核占位），TestFlight 前须先在服务器创建该文件。
+3. codemagic.yaml 无预构建 www 时的现场 vite build 回退命令已补 IS_APP_BUILD=1 VITE_IOS_BUILD=1，保证 Codemagic 直接构建源码时同样带 iOS 裁剪与 CODE 安全模式。
+
+三、上次 iOS c78（1.66918）以来本轮复盘的全部更新
+1) 安卓 1.66919 / c93（前端同步）
+- 评论字号统一；逐级返回；会员更名；星空 Logo；百科热更新；APP 媒体资源闭包纳入 mp4/mp3。
+2) 安卓 1.66920 / c94（前端同步）
+- Logo 光晕流星雨；赛事关注提醒；全站逻辑层级返回；榜单按钮统一。
+- 安卓原生新增：MainActivity 硬件返回键先调用 window.__ptsHandleNativeBack 统一返回；iOS 无硬件返回键，已由前端 useNativeBackButton 的左缘右滑逻辑处理，无需新增 Swift 代码。
+3) 安卓 1.66921 / c95（前端同步）
+- 管理页字号回退；星空 Logo 随机星点圆形光晕；赛事关注长方形按钮；热讯/V观点视频 +20 声望；UGC 回复总数与评论头像放大；后端通知逻辑同步。
+4) 安卓 1.66922 / c96、c97（前端同步）
+- 天梯竖屏全屏球员 + 矩阵悬浮抽屉；UGC 评论全量计数；卡包评论区字号宽度对齐；右上角头像声望进度金环；国际服筛选两行布局；强度矩阵标题放大；取消教练评级；翻局助攻(ST-29) 配图映射；榜单中文搜索/矩阵修复；max_level / efhub_id 导入护栏；昵称禁止官方标识；空球员包 BT 金色等。
+5) c97 之后（本轮一并纳入最新前端）
+- 创作授权（仅安卓/网页保留，iOS 已裁剪）：仅管理员可见、文案改为「可提供所有数据和素材」、所有可用令牌补收回按钮、合并为统一入口并支持有效期/次数/是否只用快照。
+- 个人中心培养方案：卡片重构、位置/主方案/备注/分享/删除合并到名字行、分享自动载入方案并复用详情页同款分享图。
+- 球员详情：修复分享自动出图 effect 位于提前 return 之后导致的 React #310 hooks 顺序报错（b416398）。
+- 关于页版本兜底：APP_VERSION_FALLBACK 从 V1.66918 更新到 V1.66922（iOS 无 AppUpdater 原生插件，关于页读此兜底值）。
+
+四、iOS 工程文件变更
+- ios/App/App.xcodeproj/project.pbxproj：CURRENT_PROJECT_VERSION 78→79（Debug/Release 两处）；MARKETING_VERSION 1.66918→1.66922（两处）。
+- codemagic.yaml：默认 IOS_BUILD_NO 78→79，补充 79 版本沿革注释与 iOS 裁剪构建参数。
+- 根目录配置文件随包全量同步：package.json / package-lock.json / capacitor.config.json / capacitor.config.ts / register_local_plugins.py / Readme 与构建说明。
+- Swift 原生插件（AppDelegate / SceneDelegate / AppleAuthPlugin / WechatAuth / ExternalBrowser / PhotoSaver）与 c78 一致，无新增原生代码；SceneDelegate 升级清 WKWebView 缓存逻辑继续保留。
+
+五、用户侧操作
+1. 解压本 zip，覆盖到 D:\github\playtostar\playtostarforios（该目录保持由用户手动更新，本轮未动）。
+2. 检查 git status 后将更新 push 到 GitHub。
+3. 上线前先在服务器 /www/wwwroot/playtostar.com/download/ 创建 pts-safe-mode-c79.json，内容 {"safeMode": false}。
+4. Codemagic 触发 iOS Release 构建；如该构建号已被占用，在 Start new build 变量里设 IOS_BUILD_NO=80 起递增。
+5. 上传 App Store Connect → TestFlight 真机回归重点：
+   - 冷启动/覆盖升级后缓存清理、详情页不再报 #310；
+   - 个人中心无「创作授权」入口，安全模式开关正常放行（不落占位页）；
+   - 左缘右滑逐级返回、赛事关注提醒、榜单筛选与强度矩阵；
+   - 个人中心培养方案一行操作与分享出图；
+   - 微信登录、Apple 登录、相册保存、外部浏览器。
+6. 本轮只更新工程文件，不自动发版、不自动提审（按「APP 不提前部署，需真机验证」口径）。

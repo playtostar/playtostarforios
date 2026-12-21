@@ -71,7 +71,7 @@ workflows:
           echo ">> MOBILE_DIR=$MOBILE_DIR APP_DIR=$APP_DIR，从源码构建"
           cd "$APP_DIR"
           npm ci
-          VITE_ENABLE_I18N=1 VITE_ENABLE_NEXT_FEATURES=1 VITE_BASE=./ NODE_ENV=production \
+          VITE_ENABLE_I18N=1 VITE_ENABLE_NEXT_FEATURES=1 VITE_BASE=./ IS_APP_BUILD=1 VITE_IOS_BUILD=1 NODE_ENV=production \
             npx vite build --config vite.config.ts --outDir "$MOBILE_DIR/www" --emptyOutDir
           cd "$MOBILE_DIR"
 
@@ -143,14 +143,17 @@ workflows:
 #   卡包锁区悬浮 / 卡包返回位置恢复）+ 安卓论坛详情分享按钮删除（安卓本轮不发版仅记录），MARKETING_VERSION 同步 1.66906。
 #   74：2026-12-19 基于最新 main 重建（含 25aa56f 我的方案第二增能修复、玻璃化/深梦蓝配色/浅色主题修复、
 #   iOS 升级清 WKWebView 缓存），MARKETING_VERSION 同步 1.66915。
+#   79：2026-12-21 对齐安卓最新版 1.66922（含 1.66919~1.66922 全部前端更新、逻辑层级返回/赛事提醒/榜单筛选、
+#   培养方案卡片重构与分享出图、球员详情 #310 修复）；iOS 专用裁剪创作授权（VITE_IOS_BUILD=1）；
+#   安全模式文件改按构建号 CODE 迭代 pts-safe-mode-c<CODE>.json（本包 c79）。MARKETING_VERSION 同步 1.66922。
       #   以后同一个版本每次重传，在 Start new build 的变量里设
       #   IOS_BUILD_NO=55、56…（逐次 +1），无需重新打包。
       - name: Set build number
         script: |
           cd "$CM_BUILD_DIR/ios/App"
-          BN=${IOS_BUILD_NO:-78}
+          BN=${IOS_BUILD_NO:-79}
           agvtool new-version -all "$BN"
-          echo "本次 CFBundleVersion = $BN（默认 78；78 及之前若已上传 ASC，下次重传设 79+）"
+          echo "本次 CFBundleVersion = $BN（默认 79；79 及之前若已上传 ASC，下次重传设 80+）"
 
       - name: Build IPA
         script: |
