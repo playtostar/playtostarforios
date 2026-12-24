@@ -1,0 +1,197 @@
+# Codemagic 流水线 — PlayToStar iOS
+# 本文件须位于 Codemagic 项目根目录。
+# 首次使用前，只需做两件事（详见同包《iOS构建说明_FIRST.txt》）：
+#   1) Codemagic → Team settings → Developer Portal → Manage keys，上传 App Store Connect API Key(.p8)
+#   2) integrations.app_store_connect 已填实际 Key 名：CODEMAGICPLAYTOSTAR（2026-10-20 用户确认）
+
+workflows:
+  ios-release:
+    name: iOS Release
+    max_build_duration: 90
+    instance_type: mac_mini_m2          # Apple 芯片 M2，个人免费额度可用
+
+    # 引用在 Codemagic UI 里连接的 App Store Connect / Developer Portal 集成
+    integrations:
+      app_store_connect: CODEMAGICPLAYTOSTAR      # ← Key 名（2026-10-20 用户确认，勿改）
+
+    environment:
+      node: 22            # @capacitor/cli 8.x 要求 Node >=22；且需 typescript 读取 capacitor.config.ts
+      ios_signing:
+        distribution_type: app_store   # 上架 / TestFlight 分发
+        bundle_identifier: com.playtostar.app
+        # 签名只需上面两个字段：Codemagic 会自动匹配已上传、且类型与 Bundle ID 相符的
+        # 证书和描述文件。Apple Developer Portal 集成（CODEMAGICPLAYTOSTAR）在网页
+        # UI 里关联即可，【不能写进 yaml】——ios_signing 下没有 certs_repository 字段，
+        # 写了会报 “extra fields not permitted”，导致整个配置校验失败、无法启动构建。
+
+    scripts:
+      - name: Install npm dependencies
+        script: |
+          set -e
+          # 2026-12-15：本地交付包若漏带 package-lock.json，npm ci 会直接 EUSAGE 失败
+          # （Codemagic 报 "can only install with an existing package-lock.json"）。
+          # 有 lock 走 ci 保证可复现；没有则退回 install，不让整条流水线因缺 lock 挂掉。
+          if [ -f package-lock.json ]; then
+            echo ">> 使用 package-lock.json 执行 npm ci"
+            npm ci
+          else
+            echo ">> 未发现 package-lock.json，退回 npm install"
+            npm install --no-audit --no-fund
+          fi
+
+      # web 产物来源（自适应两种仓库布局）：
+      #  A) 独立 iOS 出包仓库（如 github.com/playtostar/playtostarforios，仓库根
+      #     即 mobile 内容、已带预构建 www、无 app/ 源码）：直接使用仓库里的 www；
+      #  B) 含前端源码的大仓库（有 app/、无 www）：定位 app/ 现场 vite 构建。
+      - name: Build web assets (vite -> mobile/www)
+        script: |
+          set -e
+          MOBILE_DIR=""
+          if [ -f "$CM_BUILD_DIR/package.json" ] && [ -d "$CM_BUILD_DIR/ios/App" ]; then
+            MOBILE_DIR="$CM_BUILD_DIR"
+          elif [ -d "$CM_BUILD_DIR/mobile/ios/App" ]; then
+            MOBILE_DIR="$CM_BUILD_DIR/mobile"
+          fi
+          if [ -z "$MOBILE_DIR" ]; then echo "未找到 mobile 工程目录"; exit 1; fi
+          # A) 已带预构建 www → 直接用，跳过构建
+          if [ -f "$MOBILE_DIR/www/index.html" ]; then
+            echo ">> 仓库已包含预构建 www，跳过前端构建：$MOBILE_DIR/www"
+            ls "$MOBILE_DIR/www/assets" | grep -E 'index-.*\.js$' || true
+            exit 0
+          fi
+          # B) 无 www → 查找 app/ 前端源码现场构建
+          APP_DIR=""
+          for cand in "$MOBILE_DIR/../app" "$MOBILE_DIR/../../app"; do
+            p="$(cd "$cand" 2>/dev/null && pwd || true)"
+            if [ -n "$p" ] && [ -f "$p/package.json" ] && [ -f "$p/vite.config.ts" ]; then APP_DIR="$p"; break; fi
+          done
+          if [ -z "$APP_DIR" ]; then
+            echo "既没有预构建 www，也未找到 app/ 前端源码，无法生成 web 产物"; exit 1
+          fi
+          echo ">> MOBILE_DIR=$MOBILE_DIR APP_DIR=$APP_DIR，从源码构建"
+          cd "$APP_DIR"
+          npm ci
+          VITE_ENABLE_I18N=1 VITE_ENABLE_NEXT_FEATURES=1 VITE_BASE=./ IS_APP_BUILD=1 VITE_IOS_BUILD=1 NODE_ENV=production \
+            npx vite build --config vite.config.ts --outDir "$MOBILE_DIR/www" --emptyOutDir
+          cd "$MOBILE_DIR"
+
+      - name: Sync web assets (www -> iOS)
+        script: |
+          set -e
+          # 防御：无论走 A 还是 B 路径，进 cap sync 前先把 www 里的 .map 清干净。
+          # cap sync 会把 webDir 整个复制到 ios/App/App/public，任何残留的
+          # sourcemap 都会原样打进 .ipa（明文源码 + 体积膨胀）。
+          # A 路径下 www 由本仓库提供，理论上已无 .map（打包脚本会剔），这里是兜底；
+          # B 路径下现场 vite build，预设默认 sourcemap:'hidden' 会产出 15MB 级 map，
+          # 而 vite build 的 --emptyOutDir 只清空产物目录，不清我们后加的文件，故必须显式删。
+          MOBILE_DIR=""
+          if [ -f "$CM_BUILD_DIR/package.json" ] && [ -d "$CM_BUILD_DIR/ios/App" ]; then
+            MOBILE_DIR="$CM_BUILD_DIR"
+          elif [ -d "$CM_BUILD_DIR/mobile/ios/App" ]; then
+            MOBILE_DIR="$CM_BUILD_DIR/mobile"
+          fi
+          if [ -n "$MOBILE_DIR" ] && [ -d "$MOBILE_DIR/www" ]; then
+            MAPS=$(find "$MOBILE_DIR/www" -name "*.map" -type f 2>/dev/null | wc -l | tr -d ' ')
+            if [ "$MAPS" != "0" ]; then
+              echo ">> 发现 $MAPS 个 sourcemap，删除后再 cap sync"
+              find "$MOBILE_DIR/www" -name "*.map" -type f -delete
+            else
+              echo ">> www 内无 sourcemap，直接 cap sync"
+            fi
+          fi
+          npx cap sync ios
+
+      # cap sync 只把 npm 插件写进 packageClassList；本地自研插件（WechatAuth /
+      # ExternalBrowser / AppleAuth / PhotoSaver）需手动补注册，否则运行时报
+      # “plugin is not implemented on ios”。
+      - name: Register local native plugins
+        script: python3 "$CM_BUILD_DIR/register_local_plugins.py"
+
+      - name: Apply code signing settings
+        script: xcode-project use-profiles
+
+      # CFBundleVersion（构建号）每次上传都必须高于 ASC 上已有的最高值，否则发布报
+      # “attribute ... already been used / bundle version must be higher”。
+      # Codemagic 自己的 BUILD_NUMBER 目前只有十几、不能直接用；这里：
+      #   默认 50（2026-10-29 起：42/43 被 1.666、1.6665 两次拒审占用，44 跳过，
+      #   45 早间推送占用，46 由 12:40 那次推送占用，47 由 13:50 那次推送占用，
+      #   48 在用户本机覆盖解压时被搞乱跳号，
+      #   49 已 build 并上传后才发现「网页形态产物误进包」+ 文案/字号问题，
+      #   50 c50（已上传，仍报 J.LEAGUE / 游戏文档），
+      #   51 c51（已 build 并推送，但首页「最新活动包」区块漏接脱敏 + 百科未部署），
+      #   52 c52（已 build 并上传，仍被 4.1(a) Copycats 拒），
+      #   53 c53（第 4 次拒审：4.2.3(i)/2.1(a)/4.2，已修复），
+      #   54~63 为后续重传/迭代占用，
+      #   64 c64（2026-11-25 第 5 次拒审：v09 错误回退第三方致 iPad Apple 登录不可用，
+      #   已切回自研 AppleAuth 修复），
+      #   65 c65（2026-11-26 已上传：自研 AppleAuth + anchor 兜底 + 错误码透传），
+      #   66 c66（2026-11-26 新增：后端 Apple 验签网络层失败自动重试，针对审核截图 "Load failed"），
+      #   67 c67（2026-11-26：safe 卡面门控补全 + 闪耀提示字体放大 + 设置入口恢复，
+      #   MARKETING_VERSION 同步 1.66890），
+      #   68 c68（2026-11-27：基于安卓 68/1.66891 重建，天梯 LadderFace/SVG image/
+      #   分享图全部补 SAFE 门控 + 论坛/公告富文本图片门控，MARKETING_VERSION 同步 1.66891），
+      #   69 c69（2026-11-27：c68 已上传 ASC 故递增；登录页新增「游客浏览」演示模式
+      #   解决 2.1(a) Information Needed，设置页退出登录/天梯字体/分享 ReferenceError 修复，
+      #   MARKETING_VERSION 保持 1.66891），故本轮重传用 69）。
+      #   71 c71（2026-12-15：70 已上传 ASC，本轮递增。取消 VITE_SAFE_MODE=1 编译期常量 —— 上架版
+      #   1.66891 的 safeMode 被静态求值为 true，服务器改 pts-safe-mode.json 完全无效，
+      #   这是本次「过审后放不开内容」的根因。改为真实远程开关 + 卡面走鸿蒙同款品牌
+      #   占位图（BrandCardPlaceholder），MARKETING_VERSION 同步 1.66904）。      #   Apple 只要求递增、不允许复用，跳号无副作用。
+#   72：2026-12-16 iOS 三项修改 —— 移除顶部分享按钮 / 修复 iPhone 无主视觉 banner（仅 iPad 正常）/
+#   安全模式改用新文件 pts-safe-mode-v2.json（与已发布 1.66904 读的旧文件隔离），MARKETING_VERSION 同步 1.66905。
+#   73：2026-12-16 iOS 与安卓 UI 全面对齐（横屏隐藏 header / 球员详情底部操作条 / 教练页·百科·热讯·卡包布局 /
+#   卡包锁区悬浮 / 卡包返回位置恢复）+ 安卓论坛详情分享按钮删除（安卓本轮不发版仅记录），MARKETING_VERSION 同步 1.66906。
+#   74：2026-12-19 基于最新 main 重建（含 25aa56f 我的方案第二增能修复、玻璃化/深梦蓝配色/浅色主题修复、
+#   iOS 升级清 WKWebView 缓存），MARKETING_VERSION 同步 1.66915。
+#   79：2026-12-21 对齐安卓最新版 1.66922（含 1.66919~1.66922 全部前端更新、逻辑层级返回/赛事提醒/榜单筛选、
+#   培养方案卡片重构与分享出图、球员详情 #310 修复）；iOS 专用裁剪创作授权（VITE_IOS_BUILD=1）；
+#   安全模式文件改按构建号 CODE 迭代 pts-safe-mode-c<CODE>.json（本包 c79）。MARKETING_VERSION 同步 1.66922。
+#   80：2026-12-21 修正 iPhone 竖屏首页 banner：改为与安卓同宽高比（56.31vw）并按状态栏安全高度上移，
+#   PlayToStar 字样完整露出在搜索卡片上方；安全模式文件随 CODE 使用 pts-safe-mode-c80.json。
+#   81：2026-12-24 对齐安卓最新版 1.66953（含评论回复底部弹层/输入框自动增高与真实视口字号修正、
+#   底部导航长按排序、评论区表情面板、天梯近10次顺位趋势、国服/国际服切换条修复等）；
+#   安全模式文件随 CODE 改名为 pts-safe-mode-c81.json。MARKETING_VERSION 同步 1.66953。
+      #   以后同一个版本每次重传，在 Start new build 的变量里设
+      #   IOS_BUILD_NO=55、56…（逐次 +1），无需重新打包。
+      - name: Set build number
+        script: |
+          cd "$CM_BUILD_DIR/ios/App"
+          BN=${IOS_BUILD_NO:-81}
+          agvtool new-version -all "$BN"
+          echo "本次 CFBundleVersion = $BN（默认 81；81 及之前若已上传 ASC，下次重传设 82+）"
+
+      - name: Build IPA
+        script: |
+          cd "$CM_BUILD_DIR/ios/App"
+          set +e
+          xcode-project build-ipa \
+            --project "$CM_BUILD_DIR/ios/App/App.xcodeproj" \
+            --scheme "App"
+          RC=$?
+          # 失败时自动从 Codemagic CLI 留存的 xcodebuild 日志里提取真正的错误行，
+          # 直接打印到本步骤日志末尾，免去手动展开/下载 artifacts 查找。
+          if [ $RC -ne 0 ]; then
+            echo "========== 自动提取：真正的错误行 =========="
+            shopt -s nullglob
+            for f in /tmp/xcodebuild_logs/*.log; do
+              echo "----- $f -----"
+              grep -nE "error:|fatal error:|ld: |duplicate symbol|library not found|framework not found|CodeSign|errSec|no profiles|doesn't match|The following build commands failed|Unable to|requires a provisioning|Undefined symbol" "$f" | head -80
+            done
+            echo "========== 若上面为空，请展开本步骤完整日志搜索 error: =========="
+            exit $RC
+          fi
+
+    artifacts:
+      - "**/*.ipa"
+      - /tmp/xcodebuild_logs/*.log
+      - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.dSYM
+
+    publishing:
+      app_store_connect:
+        auth: integration
+        # 第一次先只上传、不自动提交外部测试合规；等 Apple 处理后在 TestFlight
+        # 把自己加为“内部测试”即可。需要外部测试时再改为 true 并指定 beta_groups。
+        submit_to_testflight: false
+        # submit_to_testflight: true
+        # beta_groups:
+        #   - External Testers
