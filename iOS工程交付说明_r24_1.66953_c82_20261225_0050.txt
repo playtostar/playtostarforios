@@ -1,0 +1,49 @@
+PlayToStar iOS 工程交付说明（r24 · 1.66953 · c82 · 2026-12-25 00:50）
+
+一、本包口径
+- 版本：MARKETING_VERSION = 1.66953（对齐安卓最新版 1.66953 / c128）
+- 构建号：CURRENT_PROJECT_VERSION = 82（pbxproj 两处 + codemagic.yaml 默认 IOS_BUILD_NO=82，Codemagic 会再用 agvtool 写一次）
+- 前端：基于最新 main（206008c，含评论回复弹层/自动增高/真实视口字号修正与 12-22~12-24 全部共享前端更新）按 App 形态重新构建：
+  VITE_BASE=./、IS_APP_BUILD=1、VITE_IOS_BUILD=1、VITE_ENABLE_I18N=1、VITE_ENABLE_NEXT_FEATURES=1、IOS_BUILD_NO=82、NODE_ENV=production
+- bundle：index-CJFJpcLv.js
+  - 大小：4,359,879 B（约 4.16 MB）
+  - SHA-256：36fecb595413d307916e5d05649c274fcff7eee9734a72ca7553b34b003cadb3
+- CSS：index-BM2JOCw8.css（625,687 B）
+- index.html：title=PlayToStar，无 SEO/品牌词明文
+- www 已同步：brand / media / ladder / glass-fallback.css / runtime-config.js / routes.json / coach_ids.txt / assets
+- 已剔除 sitemap.xml、robots.txt、全部 .map、ios/App/App/public（cap sync 生成物由 Codemagic 现场再生成）
+- 未包含：node_modules / Pods / build / xcuserdata
+
+二、本版（c82）相对 c81 的差异
+1. iOS 评论模块楼中楼回复首次键盘遮挡修复（本轮唯一功能改动）：
+   - 根因：iOS WKWebView 弹出键盘时 layout viewport（window.innerHeight）不缩高，只有 visualViewport 高度/偏移变化；
+     回复弹层通过 portal 挂在 body 上并使用 fixed + flex-end 贴底，首次弹出键盘时仍贴在布局视口底部，被键盘盖住。
+     取消再点后页面/视口状态已变化，弹层才回到键盘上方。
+   - 修复：回复弹层打开期间监听 window resize/orientationchange/focusin/scroll 及 visualViewport resize/scroll，
+     并在打开后 40/100/180/280/420/600ms 补测；当 window.innerHeight - visualViewport.height > 80 或 offsetTop > 1 时，
+     将 overlay 内联设为 top: visualViewport.offsetTop、height: visualViewport.height、bottom: auto，并加 is-vv-pinned 类；
+     弹层 max-height 从 92dvh 调整为 min(92dvh, 100%)（pinned 时 100%），去掉入场动画避免定位跳动；键盘收起后自动退回默认 CSS。
+   - 涉及文件：app/client/src/components/CommentSection.tsx、app/client/src/styles/comment-section.css。
+2. 安全模式文件随构建号改名：本包读取 https://playtostar.com/download/pts-safe-mode-c82.json，
+   本地缓存键为 pts_safe_mode_c82。旧版 pts-safe-mode-c81.json 及更早文件保持不动。
+3. 保留 iOS 专用裁剪：创作授权入口与 /api/agent-access/ 仍不进入 bundle；其余共享前端内容与 c81 一致。
+4. 本轮后端改动（会员码合并注册与启动扣点，提交 206008c）为服务端代码，不在 iOS bundle 内；需单独部署后端。
+
+三、iOS 工程文件变更
+- ios/App/App.xcodeproj/project.pbxproj：CURRENT_PROJECT_VERSION 81→82（Debug/Release 两处）；MARKETING_VERSION 保持 1.66953。
+- codemagic.yaml：默认 IOS_BUILD_NO 81→82，补充 82 版本沿革注释。
+- 根目录配置文件随包全量同步；Swift 原生插件无新增改动。
+
+四、用户侧操作
+1. 解压本 zip，覆盖到 D:\github\playtostar\playtostarforios（该目录保持由用户手动更新，本轮未动）。
+2. 服务器部署 c82 安全模式文件（本轮为放开状态；审核期再按需改 true）：
+   printf '{"safeMode": false}\n' > /www/wwwroot/playtostar.com/download/pts-safe-mode-c82.json
+   旧文件 pts-safe-mode-c81.json 不要动。
+3. 检查 git status 后将更新 push 到 GitHub。
+4. Codemagic 触发 iOS Release 构建（默认 c82；如 c82 已被占用，在 Start new build 变量里设 IOS_BUILD_NO=83 起递增）。
+5. 上传 App Store Connect → TestFlight 真机回归重点：
+   - 楼中楼回复首次点开（不先取消）即弹键盘，回复弹层应完整顶到键盘上沿，输入框与发送按钮可见可点；键盘收起、旋转屏幕、长文输入均正常；
+   - 回复一级评论同样不被键盘遮挡；
+   - 安全模式开关按 c82 文件生效（放开时真实卡面正常显示）；
+   - 个人中心无「创作授权」入口、微信/Apple 登录、相册保存、外部浏览器。
+6. 本轮只交付 iOS 工程包，不自动上传、不自动提审（等待用户真机验收/通知）。

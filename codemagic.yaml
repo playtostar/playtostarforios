@@ -151,14 +151,16 @@ workflows:
 #   81：2026-12-24 对齐安卓最新版 1.66953（含评论回复底部弹层/输入框自动增高与真实视口字号修正、
 #   底部导航长按排序、评论区表情面板、天梯近10次顺位趋势、国服/国际服切换条修复等）；
 #   安全模式文件随 CODE 改名为 pts-safe-mode-c81.json。MARKETING_VERSION 同步 1.66953。
+#   82：2026-12-25 修复 iOS 楼中楼回复首次弹键盘时回复弹层被遮挡：按 visualViewport 高度/偏移
+#   将底部回复层钉在键盘上沿；安全模式文件随 CODE 改名为 pts-safe-mode-c82.json。
       #   以后同一个版本每次重传，在 Start new build 的变量里设
       #   IOS_BUILD_NO=55、56…（逐次 +1），无需重新打包。
       - name: Set build number
         script: |
           cd "$CM_BUILD_DIR/ios/App"
-          BN=${IOS_BUILD_NO:-81}
+          BN=${IOS_BUILD_NO:-82}
           agvtool new-version -all "$BN"
-          echo "本次 CFBundleVersion = $BN（默认 81；81 及之前若已上传 ASC，下次重传设 82+）"
+          echo "本次 CFBundleVersion = $BN（默认 82；82 及之前若已上传 ASC，下次重传设 83+）"
 
       - name: Build IPA
         script: |
