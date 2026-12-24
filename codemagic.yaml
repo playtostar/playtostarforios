@@ -148,14 +148,17 @@ workflows:
 #   安全模式文件改按构建号 CODE 迭代 pts-safe-mode-c<CODE>.json（本包 c79）。MARKETING_VERSION 同步 1.66922。
 #   80：2026-12-21 修正 iPhone 竖屏首页 banner：改为与安卓同宽高比（56.31vw）并按状态栏安全高度上移，
 #   PlayToStar 字样完整露出在搜索卡片上方；安全模式文件随 CODE 使用 pts-safe-mode-c80.json。
+#   81：2026-12-24 对齐安卓最新版 1.66953（含评论回复底部弹层/输入框自动增高与真实视口字号修正、
+#   底部导航长按排序、评论区表情面板、天梯近10次顺位趋势、国服/国际服切换条修复等）；
+#   安全模式文件随 CODE 改名为 pts-safe-mode-c81.json。MARKETING_VERSION 同步 1.66953。
       #   以后同一个版本每次重传，在 Start new build 的变量里设
       #   IOS_BUILD_NO=55、56…（逐次 +1），无需重新打包。
       - name: Set build number
         script: |
           cd "$CM_BUILD_DIR/ios/App"
-          BN=${IOS_BUILD_NO:-80}
+          BN=${IOS_BUILD_NO:-81}
           agvtool new-version -all "$BN"
-          echo "本次 CFBundleVersion = $BN（默认 80；80 及之前若已上传 ASC，下次重传设 81+）"
+          echo "本次 CFBundleVersion = $BN（默认 81；81 及之前若已上传 ASC，下次重传设 82+）"
 
       - name: Build IPA
         script: |

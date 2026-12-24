@@ -1,0 +1,51 @@
+PlayToStar iOS 工程交付说明（r23 · 1.66953 · c81 · 2026-12-24 21:59）
+
+一、本包口径
+- 版本：MARKETING_VERSION = 1.66953（对齐安卓最新版 1.66953 / c128）
+- 构建号：CURRENT_PROJECT_VERSION = 81（pbxproj 两处 + codemagic.yaml 默认 IOS_BUILD_NO=81，Codemagic 会再用 agvtool 写一次）
+- 前端：采用最新 main（ac3d6ea，含评论回复弹层/自动增高/真实视口字号修正与 12-22~12-24 全部共享前端更新）按 App 形态重新构建：
+  VITE_BASE=./、IS_APP_BUILD=1、VITE_IOS_BUILD=1、VITE_ENABLE_I18N=1、VITE_ENABLE_NEXT_FEATURES=1、IOS_BUILD_NO=81、NODE_ENV=production
+- bundle：index-C5Seed2H.js
+  - 大小：4,358,627 B（约 4.16 MB）
+  - SHA-256：ce325f0157402c081177a72963aff4da99f2513530060194d09d9711400bbc41
+- index.html：title=PlayToStar，无 SEO/品牌词明文
+- www 已同步：brand / media / ladder / glass-fallback.css / runtime-config.js / routes.json / coach_ids.txt / assets
+- 已剔除 sitemap.xml、robots.txt、全部 .map、ios/App/App/public（cap sync 生成物由 Codemagic 现场再生成）
+- 未包含：node_modules / Pods / build / xcuserdata
+
+二、本版（c81）相对 c80 的差异
+1. 评论回复交互与字号修正（本轮最新）：
+   - 回复一级评论/楼中楼统一从底部上滑弹出评论框，输入框随内容自动增高至接近全屏；
+   - 弹层通过 portal 挂到 body，改用真实视口字号（.pts-vp-scope），修复 APP 内字体巨大、取消按钮竖排、工具按钮堆叠问题；
+   - 新增《PlayToStar字体与页面标尺规范_v1.md》，旧 APP 字号 SOP 标注被取代。
+2. 共享前端 12-22~12-24 更新一并入包：
+   - 底部导航长按 3 秒进入编辑态，支持拖拽排序、整条移动与边缘吸附；
+   - 评论区表情面板、评论区样式与楼层间距调整；
+   - 国服天梯「强度顺位趋势」改为最近 10 次快照；
+   - 国服/国际服切换条恢复底部导航上方悬浮，修复切换后页面位置被底栏遮挡；
+   - 更新弹窗发布日期只显示到天；
+   - 百科 ST-30 防守悍将描述更新；个人中心/球员详情桌面网页字号微调（APP 保持原字号）。
+3. 安全模式文件随构建号改名：本包读取 https://playtostar.com/download/pts-safe-mode-c81.json，
+   本地缓存键为 pts_safe_mode_c81。旧版 pts-safe-mode-c80.json 及更早文件保持不动。
+4. 保留 iOS 专用裁剪：创作授权入口与 /api/agent-access/ 仍不进入 bundle。
+
+三、iOS 工程文件变更
+- ios/App/App.xcodeproj/project.pbxproj：CURRENT_PROJECT_VERSION 80→81（Debug/Release 两处）；MARKETING_VERSION 1.66922→1.66953。
+- codemagic.yaml：默认 IOS_BUILD_NO 80→81，补充 81 版本沿革注释。
+- app/client/src/hooks/use-app-version.ts：APP_VERSION_FALLBACK 同步为 V1.66953。
+- 根目录配置文件随包全量同步；Swift 原生插件无新增改动。
+
+四、用户侧操作
+1. 解压本 zip，覆盖到 D:\github\playtostar\playtostarforios（该目录保持由用户手动更新，本轮未动）。
+2. 服务器部署 c81 安全模式文件（本轮为放开状态；审核期再按需改 true）：
+   printf '{"safeMode": false}\n' > /www/wwwroot/playtostar.com/download/pts-safe-mode-c81.json
+   旧文件 pts-safe-mode-c80.json 不要动。
+3. 检查 git status 后将更新 push 到 GitHub。
+4. Codemagic 触发 iOS Release 构建（默认 c81；如 c81 已被占用，在 Start new build 变量里设 IOS_BUILD_NO=82 起递增）。
+5. 上传 App Store Connect → TestFlight 真机回归重点：
+   - 回复一级评论/楼中楼：底部弹层上滑出现，字号正常、回复提示单行省略、取消不换行、表情/图片/视频横排；长文输入框逐步增高至接近全屏；
+   - 底部导航长按 3 秒进入编辑态并拖拽排序；
+   - 评论区表情面板、国服/国际服切换条位置、天梯趋势；
+   - 安全模式开关按 c81 文件生效（放开时真实卡面正常显示）；
+   - 个人中心无「创作授权」入口、球员详情 #310 不复发、微信/Apple 登录、相册保存、外部浏览器。
+6. 本轮只交付 iOS 工程包，不自动上传、不自动提审（等待用户真机验收/通知）。
