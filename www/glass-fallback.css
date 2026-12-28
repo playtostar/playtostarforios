@@ -1,0 +1,110 @@
+/* ============================================================================
+   PlayToStar 毛玻璃兜底（原生 App 关键层）
+   真实磨砂 = 半透明底色 + backdrop-filter blur + saturate + 上沿高光 + 描边。
+   只用基础 rgba / blur 语法，不依赖 CSS 变量、渐变、color-mix、8 位 hex，
+   同时写 -webkit-backdrop-filter 兼容 iOS WKWebView。
+   选择器带 html body 提升优先级，覆盖主样式表。
+   ============================================================================ */
+
+/* 深色主题：底栏 */
+html:not(.light-theme) body .app-bottom-nav {
+  background-color: rgba(10, 16, 60, 0.56) !important;
+  background-image: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border-top-color: rgba(255, 255, 255, 0.42) !important;
+  border-radius: 22px !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+  backdrop-filter: blur(22px) saturate(160%) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+}
+
+/* 深色主题：详情操作条 */
+html:not(.light-theme) body .app-detail-actionbar {
+  background-color: rgba(8, 12, 52, 0.60) !important;
+  background-image: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border-top-color: rgba(255, 255, 255, 0.40) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(150%) !important;
+  backdrop-filter: blur(22px) saturate(150%) !important;
+  box-shadow: 0 18px 40px -8px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+}
+
+/* 深色主题：弹窗与浮层 */
+html:not(.light-theme) body [data-slot='dialog-content'],
+html:not(.light-theme) body [data-slot='alert-dialog-content'],
+html:not(.light-theme) body [data-slot='sheet-content'],
+html:not(.light-theme) body [data-slot='drawer-content'],
+html:not(.light-theme) body [data-slot='popover-content'],
+html:not(.light-theme) body [data-slot='dropdown-menu-content'],
+html:not(.light-theme) body [data-slot='dropdown-menu-sub-content'],
+html:not(.light-theme) body [data-slot='context-menu-content'],
+html:not(.light-theme) body [data-slot='context-menu-sub-content'],
+html:not(.light-theme) body [data-slot='menubar-content'],
+html:not(.light-theme) body [data-slot='menubar-sub-content'],
+html:not(.light-theme) body [data-slot='navigation-menu-content'],
+html:not(.light-theme) body [data-slot='hover-card-content'],
+html:not(.light-theme) body [data-slot='select-content'],
+html:not(.light-theme) body .app-user-menu,
+html:not(.light-theme) body .app-glass-modal,
+html:not(.light-theme) body .app-match-modal,
+html:not(.light-theme) body .share-dialog-mobile,
+html:not(.light-theme) body .filter-modal-mobile {
+  background-color: rgba(9, 14, 56, 0.64) !important;
+  background-image: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border-top-color: rgba(255, 255, 255, 0.42) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(150%) !important;
+  backdrop-filter: blur(28px) saturate(150%) !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+
+/* 浅色主题：底栏 */
+html.light-theme body .app-bottom-nav {
+  background-color: rgba(255, 253, 246, 0.72) !important;
+  background-image: none !important;
+  border: 1px solid rgba(22, 28, 60, 0.18) !important;
+  border-top-color: rgba(255, 255, 255, 0.95) !important;
+  border-radius: 22px !important;
+  -webkit-backdrop-filter: blur(24px) saturate(140%) !important;
+  backdrop-filter: blur(24px) saturate(140%) !important;
+  box-shadow: 0 14px 32px rgba(22, 28, 60, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+
+/* 浅色主题：详情操作条 */
+html.light-theme body .app-detail-actionbar {
+  background-color: rgba(255, 252, 244, 0.72) !important;
+  background-image: none !important;
+  border-color: rgba(22, 28, 60, 0.18) !important;
+  border-top-color: rgba(255, 255, 255, 0.95) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(140%) !important;
+  backdrop-filter: blur(24px) saturate(140%) !important;
+}
+
+/* 浅色主题：弹窗与浮层 */
+html.light-theme body [data-slot='dialog-content'],
+html.light-theme body [data-slot='alert-dialog-content'],
+html.light-theme body [data-slot='sheet-content'],
+html.light-theme body [data-slot='drawer-content'],
+html.light-theme body [data-slot='popover-content'],
+html.light-theme body [data-slot='dropdown-menu-content'],
+html.light-theme body [data-slot='dropdown-menu-sub-content'],
+html.light-theme body [data-slot='context-menu-content'],
+html.light-theme body [data-slot='context-menu-sub-content'],
+html.light-theme body [data-slot='menubar-content'],
+html.light-theme body [data-slot='menubar-sub-content'],
+html.light-theme body [data-slot='navigation-menu-content'],
+html.light-theme body [data-slot='hover-card-content'],
+html.light-theme body [data-slot='select-content'],
+html.light-theme body .app-user-menu,
+html.light-theme body .app-glass-modal,
+html.light-theme body .app-match-modal,
+html.light-theme body .share-dialog-mobile,
+html.light-theme body .filter-modal-mobile {
+  background-color: rgba(255, 252, 244, 0.76) !important;
+  background-image: none !important;
+  border: 1px solid rgba(22, 28, 60, 0.18) !important;
+  border-top-color: rgba(255, 255, 255, 0.95) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(140%) !important;
+  backdrop-filter: blur(26px) saturate(140%) !important;
+  box-shadow: 0 22px 52px rgba(22, 28, 60, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
