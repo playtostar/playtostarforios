@@ -1,0 +1,62 @@
+PlayToStar iOS 工程交付说明（r25 · 1.66959 · c83 · 2026-12-28 20:55）
+
+一、本包口径
+- 版本：MARKETING_VERSION = 1.66959（对齐安卓最新版 1.66959 / c134）
+- 构建号：CURRENT_PROJECT_VERSION = 83（pbxproj 两处 + codemagic.yaml 默认 IOS_BUILD_NO=83，Codemagic 会再用 agvtool 写一次）
+- 前端：基于最新 origin/main（b0a10a5，含 1.66954~1.66959 与小程序同步的全部共享前端更新）按 App 形态重新构建：
+  VITE_BASE=./、IS_APP_BUILD=1、VITE_IOS_BUILD=1、VITE_ENABLE_I18N=1、VITE_ENABLE_NEXT_FEATURES=1、IOS_BUILD_NO=83、NODE_ENV=production
+- 主 bundle：index-Bt0KZnPg.js
+  - 大小：4,441,706 B（约 4.24 MB）
+  - SHA-256：c3f56fbaa90cd1f77e82405a274e2dc584350f950186c8bf788cb2619d6ab8ce
+- CSS：index-CEytlqDo.css（635,405 B）
+  - SHA-256：33543891a0328f24e5a1a3ecfe2e0d3ed9a4762359f6bce17e9ca620b09d8e5f
+- index.html：title=PlayToStar，无 SEO/品牌词明文
+- www 已同步：brand / media / ladder / glass-fallback.css / runtime-config.js / routes.json / coach_ids.txt / assets
+- 已剔除 sitemap.xml、robots.txt、全部 .map、ios/App/App/public（cap sync 生成物由 Codemagic 现场再生成）
+- 未包含：node_modules / Pods / build / xcuserdata
+
+二、本版（c83）相对 c82 的差异
+1. 共享前端合入 1.66954~1.66959：
+   - 球友赛全流程：普通用户可新建比赛（个人赛事最多保留 48 小时，过期自动删除）、报名/取消/开赛/关闭开放/删除、双方上传赛果截图、管理员审批晋级/驳回、横向淘汰赛对阵图；管理员创建的赛事标记「官方赛事」，金色加粗并长期保留。
+   - 球员详情长截图修复：860 宽长图恢复加点完成后的属性面板与八维图；移除评分 0.0、推荐增补/移除、国服/国际服「查看榜单」、「球员掌握的特殊技巧」等截图无效内容；修复史诗球员/AI 风格错行。
+   - 分享页优化：分享弹窗按钮顺序调整，保存稳定写系统相册；补齐球员详情分享 `imageUrl`。
+   - 助教观察阵容：个人中心查看观察阵容、改人、搜索与保存；比赛/球友赛/我的阵容等本轮字号与弹窗修复。
+   - 声望体系与阶段反馈修复一并合入。
+2. iOS 新增微信小程序卡片分享原生插件（WechatSharePlugin.swift）：
+   - JS 调用 registerPlugin("WechatShare").shareMiniProgram({ userName, path, title, description, thumbBase64, webpageUrl })
+   - 使用 WXMiniProgramObject + WXMediaMessage 发送到微信聊天（WXSceneSession）；带标题、摘要、低版本兜底 webpageUrl；设置 hdImageData（≤120K）和 thumbData（≤64K）；页面无配图时生成 PlayToStar 品牌兜底预览图，避免分享卡片空白。
+   - WXApi 使用与 WechatAuthPlugin 相同的 AppID（wxd0ef5d487ac33750）与 Universal Link（https://playtostar.com/app/）。
+   - register_local_plugins.py 的 packageClassList 追加 WechatSharePlugin，保证 cap sync 后插件仍能被 Capacitor 注册。
+3. iOS 页面分享入口恢复：
+   - app/client/src/native/wechat-share.ts 由仅 Android 放开为 Android + iOS 原生壳。
+   - Layout.tsx 恢复 iOS 顶部栏分享按钮与讨论区详情分享按钮；点击优先发微信小程序卡片，失败再降级系统分享/复制链接。
+4. 安全模式文件随构建号改名：
+   - 本包读取 https://playtostar.com/download/pts-safe-mode-c83.json，本地缓存键 pts_safe_mode_c83。
+   - 旧 pts-safe-mode-c82.json 及更早文件保持不动；新文件必须提前创建，否则新包首启拉不到会按安全侧（true）显示占位形态。
+5. 保留 iOS 专用裁剪：创作授权入口与 /api/agent-access/ 仍不进入 bundle；index.html title 为 PlayToStar。
+6. 后端为共享服务端，本轮无新增 iOS 专属后端需求；1.66959 对应的球友赛后端 v2 已上线。
+
+三、iOS 工程文件变更
+- ios/App/App/WechatSharePlugin.swift：新增，微信小程序卡片分享插件（含标题/摘要/预览图/品牌兜底图）。
+- ios/App/App.xcodeproj/project.pbxproj：新增 WechatSharePlugin.swift 的 PBXBuildFile / PBXFileReference / App 组 / Sources 编译阶段；CURRENT_PROJECT_VERSION 82→83（Debug/Release 两处）；MARKETING_VERSION 1.66953→1.66959（两处）。
+- mobile/register_local_plugins.py：LOCAL_PLUGIN_CLASSES 追加 WechatSharePlugin。
+- mobile/codemagic.yaml：默认 IOS_BUILD_NO 82→83，补充 83 版本沿革注释。
+- 根目录配置文件随包全量同步：codemagic.yaml、package.json、package-lock.json、capacitor.config.json、capacitor.config.ts、register_local_plugins.py、README 与 iOS 构建说明。
+
+四、用户侧操作
+1. 解压本 zip，覆盖到 D:\github\playtostar\playtostarforios（该目录保持由用户手动更新，本轮未动）。
+2. 服务器部署 c83 安全模式文件（本轮为放开状态；审核期再按需改 true）：
+   printf '{"safeMode": false}\n' > /www/wwwroot/playtostar.com/download/pts-safe-mode-c83.json
+   验证：
+   curl -s "https://playtostar.com/download/pts-safe-mode-c83.json?t=$(date +%s)"
+   应返回 {"safeMode": false}。旧文件 pts-safe-mode-c82.json 不要动。
+3. 检查 git status 后将更新 push 到 GitHub。
+4. Codemagic 触发 iOS Release 构建（默认 c83）。若 c83 已被 ASC 占用，需要重新打包 c84 并同步安全模式文件为 c84，不要只改 Codemagic 的 IOS_BUILD_NO。
+5. 上传 App Store Connect → TestFlight 真机回归重点：
+   - 讨论区帖子详情、卡包/热讯/赛事等无分享图页面，点右上角分享：微信出现小程序卡片，卡片有标题、摘要和预览图；点击卡片进入对应小程序页面；
+   - 球友赛入口、普通用户新建比赛与 48 小时提示、官方赛事金色加粗、对阵图与赛果审核流程；
+   - 球员详情竖版长截图：属性面板与八维图完整、无评分 0.0/查看榜单/特殊技巧等残留、史诗与 AI 风格不错行；
+   - 保存图片到相册、微信登录、Apple 登录正常；
+   - 打开 c83 安全模式开关后逐屏扫无真实肖像占位，关闭后恢复真实卡面；
+   - 个人中心无「创作授权」入口。
+6. 本轮只交付 iOS 工程包，不自动上传、不自动提审（等待用户真机验收/通知）。
