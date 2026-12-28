@@ -17,6 +17,8 @@ workflows:
     environment:
       node: 22            # @capacitor/cli 8.x 要求 Node >=22；且需 typescript 读取 capacitor.config.ts
       ios_signing:
+        # 企业组织团队：Suzhou Yichen Information Technology Company Ltd. (L8C773X7VY)
+        # 旧个人主体 Ziqiu Xie 已弃用；Codemagic 的 Developer Portal 集成须关联该组织团队证书。
         distribution_type: app_store   # 上架 / TestFlight 分发
         bundle_identifier: com.playtostar.app
         # 签名只需上面两个字段：Codemagic 会自动匹配已上传、且类型与 Bundle ID 相符的
@@ -153,14 +155,17 @@ workflows:
 #   安全模式文件随 CODE 改名为 pts-safe-mode-c81.json。MARKETING_VERSION 同步 1.66953。
 #   82：2026-12-25 修复 iOS 楼中楼回复首次弹键盘时回复弹层被遮挡：按 visualViewport 高度/偏移
 #   将底部回复层钉在键盘上沿；安全模式文件随 CODE 改名为 pts-safe-mode-c82.json。
+#   83：2026-12-28 对齐安卓 1.66959（球友赛全流程、球员长截图、APP 页面微信小程序卡片分享、
+#   助教观察阵容、官方赛事金色标识）；新增 iOS WechatSharePlugin，恢复 iOS 顶部分享入口；
+#   安全模式文件随 CODE 改名为 pts-safe-mode-c83.json。MARKETING_VERSION 同步 1.66959。
       #   以后同一个版本每次重传，在 Start new build 的变量里设
       #   IOS_BUILD_NO=55、56…（逐次 +1），无需重新打包。
       - name: Set build number
         script: |
           cd "$CM_BUILD_DIR/ios/App"
-          BN=${IOS_BUILD_NO:-82}
+          BN=${IOS_BUILD_NO:-83}
           agvtool new-version -all "$BN"
-          echo "本次 CFBundleVersion = $BN（默认 82；82 及之前若已上传 ASC，下次重传设 83+）"
+          echo "本次 CFBundleVersion = $BN（默认 83；83 及之前若已上传 ASC，下次重传设 84+）"
 
       - name: Build IPA
         script: |

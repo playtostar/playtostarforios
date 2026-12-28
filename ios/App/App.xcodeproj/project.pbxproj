@@ -20,6 +20,7 @@
 		504EC40A1FED79650016851F /* ExternalBrowserPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 504EC4091FED79650016851F /* ExternalBrowserPlugin.swift */; };
 		50AA01010000000000000001 /* AppleAuthPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50AA01020000000000000002 /* AppleAuthPlugin.swift */; };
 		50BB02010000000000000001 /* PhotoSaverPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50BB02020000000000000002 /* PhotoSaverPlugin.swift */; };
+		50CC03010000000000000001 /* WechatSharePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50CC03020000000000000002 /* WechatSharePlugin.swift */; };
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
 		58150E911A54DE284176C846 /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 50D0060E76E0E23C5F9DA9FC /* CoreGraphics.framework */; };
 		89E79237D5DF139250EC6C51 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AA102CBB26F3DF8CF4DE60C3 /* WebKit.framework */; };
@@ -53,6 +54,7 @@
 		504EC4091FED79650016851F /* ExternalBrowserPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalBrowserPlugin.swift; sourceTree = "<group>"; };
 		50AA01020000000000000002 /* AppleAuthPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleAuthPlugin.swift; sourceTree = "<group>"; };
 		50BB02020000000000000002 /* PhotoSaverPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoSaverPlugin.swift; sourceTree = "<group>"; };
+		50CC03020000000000000002 /* WechatSharePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WechatSharePlugin.swift; sourceTree = "<group>"; };
 		50B271D01FEDC1A000F3C39B /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; path = public; sourceTree = "<group>"; };
 		50D0060E76E0E23C5F9DA9FC /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; path = CoreGraphics.framework; sourceTree = SDKROOT; };
 		574BDCFF91DF7F0204EF5B3B /* WechatOpenSDK-NoPay.xcframework */ = {isa = PBXFileReference; explicitFileType = wrapper.xcframework; includeInIndex = 1; path = "WechatOpenSDK-NoPay.xcframework"; sourceTree = "<group>"; };
@@ -116,6 +118,7 @@
 				504EC4091FED79650016851F /* ExternalBrowserPlugin.swift */,
 				50AA01020000000000000002 /* AppleAuthPlugin.swift */,
 				50BB02020000000000000002 /* PhotoSaverPlugin.swift */,
+				50CC03020000000000000002 /* WechatSharePlugin.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
@@ -214,6 +217,7 @@
 				504EC40A1FED79650016851F /* ExternalBrowserPlugin.swift in Sources */,
 				50AA01010000000000000001 /* AppleAuthPlugin.swift in Sources */,
 				50BB02010000000000000001 /* PhotoSaverPlugin.swift in Sources */,
+				50CC03010000000000000001 /* WechatSharePlugin.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -356,14 +360,14 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 82;
+				CURRENT_PROJECT_VERSION = 83;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.66953;
+				MARKETING_VERSION = 1.66959;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -383,14 +387,14 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 82;
+				CURRENT_PROJECT_VERSION = 83;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.66953;
+				MARKETING_VERSION = 1.66959;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",

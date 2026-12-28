@@ -3,10 +3,11 @@
 > 技术栈：Capacitor 8（套壳）+ React/Vite + NestJS + SQLite（**不是 Flutter**）
 > 关键参数（全平台固定，勿改）：
 > - **Bundle ID：`com.playtostar.app`**
-> - **Apple Team ID：`L8C773X7VY`**（个人账号，年费 688）
+> - **Apple Team ID：`L8C773X7VY`**（企业组织：Suzhou Yichen Information Technology Company Ltd. / 苏州弈辰信息技术有限公司；旧个人主体 Ziqiu Xie 已弃用，不要再用个人账号签名）
+> - **App Store Connect App ID：`6820871890`**，SKU：`playtostar2026`
 > - 微信移动应用 AppID：`wxd0ef5d487ac33750`（已通过，安卓在用）
 > - 微信 Universal Links：`https://playtostar.com/app/`
-> - 版本：1.662 / 构建号（CFBundleVersion）26
+> - 当前版本：App Store 1.66953 等待审核（构建号 82，后续上传构建号必须大于 ASC 已有最高值）；1.66922 可分发
 >
 > 本工程 Capacitor 插件走 **Swift Package Manager（SPM，无 Podfile）**；
 > 微信 OpenSDK 走**手动 XCFramework**（已在 `App/Frameworks` 并写入工程，无需再操作）。
