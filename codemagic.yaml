@@ -162,14 +162,18 @@ workflows:
 #   含球员详情/长截图/分享图、四列球员卡、浅色头部配色、HUD/Toast 磨玻璃、国服国际服卡包四列、
 #   国际服 7 稀有统一 250 箱且箱空后禁止继续抽）；安全模式文件随 CODE 迭代为 pts-safe-mode-c84.json。
 #   MARKETING_VERSION 同步 1.66969。
+#   85：2027-01-02 修复 iOS 真机首页热门球员/最新卡包自动轮播不动（SwipeRail 浮点累计位置适配
+#   WKWebView 截断 scrollLeft，并让原生壳不因减弱动态效果关闭轮播；.rail-scroll 补
+#   -webkit-overflow-scrolling:touch）；球员对比选择页球员名改回卡面内叠加（与搜索页一致）；
+#   鸿蒙 c1017 同步构建。安全模式文件迭代为 pts-safe-mode-c85.json。
       #   以后同一个版本每次重传，在 Start new build 的变量里设
       #   IOS_BUILD_NO=55、56…（逐次 +1），无需重新打包。
       - name: Set build number
         script: |
           cd "$CM_BUILD_DIR/ios/App"
-          BN=${IOS_BUILD_NO:-84}
+          BN=${IOS_BUILD_NO:-85}
           agvtool new-version -all "$BN"
-          echo "本次 CFBundleVersion = $BN（默认 83；83 及之前若已上传 ASC，下次重传设 84+）"
+          echo "本次 CFBundleVersion = $BN（默认 85；85 及之前若已上传 ASC，下次重传设 86+）"
 
       - name: Build IPA
         script: |
