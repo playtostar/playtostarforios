@@ -165,15 +165,15 @@ workflows:
 #   85：2027-01-02 修复 iOS 真机首页热门球员/最新卡包自动轮播不动（SwipeRail 浮点累计位置适配
 #   WKWebView 截断 scrollLeft，并让原生壳不因减弱动态效果关闭轮播；.rail-scroll 补
 #   -webkit-overflow-scrolling:touch）；球员对比选择页球员名改回卡面内叠加（与搜索页一致）；
-#   鸿蒙 c1017 同步构建。安全模式文件迭代为 pts-safe-mode-c85.json。
+#   鸿蒙 c1018 同步构建。安全模式文件迭代为 pts-safe-mode-c86.json。
       #   以后同一个版本每次重传，在 Start new build 的变量里设
       #   IOS_BUILD_NO=55、56…（逐次 +1），无需重新打包。
       - name: Set build number
         script: |
           cd "$CM_BUILD_DIR/ios/App"
-          BN=${IOS_BUILD_NO:-85}
+          BN=${IOS_BUILD_NO:-86}
           agvtool new-version -all "$BN"
-          echo "本次 CFBundleVersion = $BN（默认 85；85 及之前若已上传 ASC，下次重传设 86+）"
+          echo "本次 CFBundleVersion = $BN（默认 86；86 及之前若已上传 ASC，下次重传设 87+）"
 
       - name: Build IPA
         script: |
