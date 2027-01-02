@@ -1,0 +1,54 @@
+PlayToStar iOS 工程交付说明（r26 · 1.66969 · c84 · 2027-01-02 21:09）
+
+一、本包口径
+- 版本：MARKETING_VERSION = 1.66969（对齐安卓最新正式版 1.66969 / c146）
+- 构建号：CURRENT_PROJECT_VERSION = 84（pbxproj 两处 + codemagic.yaml 默认 IOS_BUILD_NO=84，Codemagic 会再用 agvtool 写一次）
+- 前端：基于最新 origin/main（5b309ee，含 1.66960~1.66969 的 c135~c146 全部共享前端更新）按 App 形态重新构建：
+  VITE_BASE=./、IS_APP_BUILD=1、VITE_IOS_BUILD=1、VITE_ENABLE_I18N=1、VITE_ENABLE_NEXT_FEATURES=1、IOS_BUILD_NO=84、NODE_ENV=production
+- 主 bundle：index-DiHWnbh_.js
+  - 大小：4,477,948 B（约 4.27 MB）
+  - SHA-256：1998e1c26ce83eb88dbdc9a6e508af59c8de7976c198ed7926f3022984c5e85e
+- CSS：index-BLVwOXyl.css（654,028 B）
+  - SHA-256：1d7da0a65ed509c3e5b87f68cffd2c056c1efcf424e2abbcaa06f35a43f3cbff
+- index.html：title=PlayToStar，无 SEO/第三方品牌词明文；包含 index-DiHWnbh_.js 与 index-BLVwOXyl.css 等闭包资源
+- www 已同步：brand / media / ladder / glass-fallback.css / runtime-config.js / routes.json / coach_ids.txt / assets
+- 已剔除 sitemap.xml、robots.txt、全部 .map、ios/App/App/public（cap sync 生成物由 Codemagic 现场再生成）
+- 未包含：node_modules / Pods / build / xcuserdata
+
+二、本版（c84）相对上一 iOS 版（1.66959）的差异
+1. 共享前端合入安卓 1.66960~1.66969（c135~c146）全部更新，覆盖：
+   - 球员详情与长截图：属性排序按位置调整（前场/中场/后腰/后卫/门将各自优先级与守门员顺序）、卡面放大与姓名位置、评分与收藏合并、加点方案与位置适应图共享横向布局、相关视频标题与字号、状态识别箭头位置、百科分段标题字号、浅色皮肤头部背景板高对比配色等。
+   - 球员列表与卡包：概览/首页热门/搜索筛选/球员对比/国服与国际服卡包统一一行四卡及对应姓名、位置、字号样式；首页最新史诗 BT / 最新 ST / 最新精选仍保持一行五卡。
+   - APP 交互与提示：全局下拉通知磨玻璃提不透明度、字号放大、停留 3.9 秒与位置调整；HUD 加点浅底深色文字（含专利小字）；属性面板提醒文案；保存方案提示合并；常规分享图字体放大两档；卡包分享图增能字体与橙色背景；长截图守门员面板顺序等。
+   - 国际服卡包模拟修正：国际服 7 名稀有（BT + ST + 史诗）箱式卡包统一 250 人（含 Epic: Festive Season 与 World Classic All-Stars），箱式抽完/剩余不足必须返回重置，结果页「再抽一次」在箱空或不足时禁用并提示；按箱式不放回规则阻止抽空后继续抽。
+2. 安全模式文件按构建号迭代：
+   - 本包读取 https://playtostar.com/download/pts-safe-mode-c84.json，本地缓存键 pts_safe_mode_c84。
+   - 旧 pts-safe-mode-c83.json 及更早文件保持不动；新文件必须提前创建，否则新包首启拉不到会按安全侧（true）显示占位形态。
+   - 本轮使用普通构建，不带 VITE_SAFE_MODE=1；本轮服务器文件拟放开 {"safeMode": false}（审核期再按需改 true）。
+3. iOS 专用裁剪保留：
+   - 创作授权入口与 /api/agent-access/ 不进入 bundle；index.html title 为 PlayToStar。
+   - 新增共享首屏等待动画自带自有品牌「PLAYTOSTAR 实况起点」：属于 PlayToStar 自有品牌，不是第三方商标；打包脚本对 bundle 放行自有品牌「实况起点」，仍禁止实况足球/KONAMI/驼峰 eFootball 与旧别名「起点随身」，index.html 仍要求零品牌词。
+4. 后端为共享服务端，本轮无新增 iOS 专属后端需求；安卓 1.66969 / c146 的后端与静态资源保持在线可用。
+
+三、iOS 工程文件变更
+- ios/App/App.xcodeproj/project.pbxproj：CURRENT_PROJECT_VERSION 83→84（Debug/Release 两处）；MARKETING_VERSION 1.66959→1.66969（两处）。
+- mobile/codemagic.yaml：默认 IOS_BUILD_NO 83→84，补充 c84 版本沿革注释；ASC 集成名 CODEMAGICPLAYTOSTAR 保持不变。
+- 打包iOS工程.py：bundle 校验按 2027-01-02 新共享首屏补齐口径，仅放行自有品牌「实况起点」，第三方词校验不放松。
+- 根目录配置文件随包全量同步：codemagic.yaml、package.json、package-lock.json、capacitor.config.json、capacitor.config.ts、register_local_plugins.py、README 与 iOS 构建说明。
+- iOS 原生代码（AppDelegate、WechatSharePlugin、WechatAuthPlugin 等）本轮无新增改动，沿用上一 iOS 版代码；只更新版本号与内置前端。
+
+四、用户侧操作
+1. 解压本 zip，覆盖到 D:\github\playtostar\playtostarforios（该目录保持由用户手动更新，本轮未动）。
+2. 服务器部署 c84 安全模式文件（本轮为放开状态；审核期再按需改 true）：
+   printf '{"safeMode": false}\n' > /www/wwwroot/playtostar.com/download/pts-safe-mode-c84.json
+   验证：
+   curl -s "https://playtostar.com/download/pts-safe-mode-c84.json?t=$(date +%s)"
+   应返回 {"safeMode": false}。旧文件 pts-safe-mode-c83.json 不要动。
+3. 检查 git status 后将更新 push 到 GitHub。
+4. Codemagic 触发 iOS Release 构建（默认 c84，MARKETING_VERSION 1.66969）。若 c84 已被 ASC 占用，需要重新打包 c85 并同步安全模式文件为 c85，不要只改 Codemagic 的 IOS_BUILD_NO。
+5. 上传 App Store Connect → TestFlight 真机回归重点：
+   - 首屏等待动画与页面加载动画正常；球员详情、长截图、常规分享图、卡包分享图样式与安卓 1.66969 一致；
+   - 国服/国际服卡包一行四卡与首页一行五卡正常；国际服 7 稀有箱式卡包模拟抽球 250 人，抽空后必须重置，结果页「再抽一次」在箱空/剩余不足时禁用并提示；
+   - 下拉通知磨玻璃、HUD 加点深色文字、浅色皮肤头部配色、相关视频标题两行截断正常；
+   - 切换 c84 安全模式开关生效（占位/真实卡面）；保存图片到相册、微信登录、Apple 登录正常；
+   - 个人中心无「创作授权」入口。
