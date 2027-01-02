@@ -166,14 +166,19 @@ workflows:
 #   WKWebView 截断 scrollLeft，并让原生壳不因减弱动态效果关闭轮播；.rail-scroll 补
 #   -webkit-overflow-scrolling:touch）；球员对比选择页球员名改回卡面内叠加（与搜索页一致）；
 #   鸿蒙 c1018 同步构建。安全模式文件迭代为 pts-safe-mode-c86.json。
+#   86：2027-01-02 球员对比页整体放大字号与排版优化（iOS 1.66969 / c86）；
+#   安全模式文件迭代为 pts-safe-mode-c86.json。
+#   87：2027-01-03 对齐安卓正式版 1.66970 / c151，同步版本兜底常量与分享图改版、对比页字号排版、
+#   全站全屏加载、国际服箱式卡包等全部共享前端更新；MARKETING_VERSION 同步 1.66970；
+#   安全模式文件迭代为 pts-safe-mode-c87.json。
       #   以后同一个版本每次重传，在 Start new build 的变量里设
       #   IOS_BUILD_NO=55、56…（逐次 +1），无需重新打包。
       - name: Set build number
         script: |
           cd "$CM_BUILD_DIR/ios/App"
-          BN=${IOS_BUILD_NO:-86}
+          BN=${IOS_BUILD_NO:-87}
           agvtool new-version -all "$BN"
-          echo "本次 CFBundleVersion = $BN（默认 86；86 及之前若已上传 ASC，下次重传设 87+）"
+          echo "本次 CFBundleVersion = $BN（默认 87；87 及之前若已上传 ASC，下次重传设 88+）"
 
       - name: Build IPA
         script: |

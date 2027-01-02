@@ -1,0 +1,50 @@
+PlayToStar iOS 工程交付说明（r29 · 1.66970 · c87 · 2027-01-03 01:40）
+
+一、本包口径
+- 版本：MARKETING_VERSION = 1.66970（对齐安卓线上正式版 1.66970 / c151）
+- 构建号：CURRENT_PROJECT_VERSION = 87（pbxproj 两处 + codemagic.yaml 默认 IOS_BUILD_NO=87，Codemagic 会再用 agvtool 写一次）
+- 前端：基于最新 origin/main（78713e5）并按 App 形态重新构建：
+  VITE_BASE=./、IS_APP_BUILD=1、VITE_IOS_BUILD=1、VITE_ENABLE_I18N=1、VITE_ENABLE_NEXT_FEATURES=1、IOS_BUILD_NO=87、NODE_ENV=production
+- 主 bundle：index-DmGcaXc_.js
+  - 大小：4,478,962 B（约 4.27 MB）
+  - SHA-256：99A68EFC575CDA04EA59B341F801448A62335569524D4696AB5D49DAA2A60343
+- CSS：index-E1bYxfYx.css（654,261 B）
+  - SHA-256：6047E55599DAB58F8E031ED90C5E334D1BF04EB5DFDF08039EEC4198D95C756A
+- index.html：title=PlayToStar，无 SEO/第三方品牌词明文；包含 index-DmGcaXc_.js 与 index-E1bYxfYx.css 等闭包资源
+- www 已同步：brand / media / ladder / glass-fallback.css / runtime-config.js / routes.json / coach_ids.txt / assets
+- 已剔除 sitemap.xml、robots.txt、全部 .map、ios/App/App/public（cap sync 生成物由 Codemagic 现场再生成）
+- 未包含：node_modules / Pods / build / xcuserdata
+
+二、本版（c87）相对上一 iOS 版（c86）的差异
+本轮对齐安卓线上正式版 1.66970 / c151，同步 c86 之后全部共享前端更新：
+1. 版本兜底常量 `APP_VERSION_FALLBACK` 更新为 `V1.66970`，关于页/版本展示对齐 1.66970。
+2. 球员对比页属性页调整：身高行更名「身高cm」且数值去掉 cm；加载方案只显示点数不显示等级；进攻意识数值与属性页内容统一到新字号标准。
+3. 全站页面级加载画面统一为首页同款全屏（PtsLoader 挂载 body，卡包列表/详情等首屏同款）；对比页属性页行距与状态箭头选择器整体放大 100%。
+4. 球员详情分享横图改版：行距较 +50% 版本收紧三分之一（attrPitch 40 / G 60）；去掉背景边框顶部「PlayToStar APP」品牌字，四周统一 24px 窄边框；「体力」下方品牌水印文字 +2 档、logo +4 档并恢复纯白不透明；进攻/防守风格前置图标改为配图抠出锐化的上/下箭头；分享图字体全面去灰（`#8FD6FF`/`#FFFFFF`/`#7CF2FF` 等高饱和色）。
+5. 国际服 7 稀有箱式卡包 250 人、不放回且抽空必须重置的既有修正保持生效。
+6. 安全模式文件按构建号迭代：
+   - 本包读取 https://playtostar.com/download/pts-safe-mode-c87.json，本地缓存键 pts_safe_mode_c87。
+   - 旧 pts-safe-mode-c86.json 及更早文件保持不动；新文件创建为 {"safeMode": false}（待真机验收后再决定是否切 true）。
+   - 本轮使用普通构建，不带 VITE_SAFE_MODE=1。
+7. iOS 专用裁剪保留：
+   - 创作授权入口与 /api/agent-access/ 不进入 bundle；index.html title 为 PlayToStar。
+   - 首屏等待动画自有品牌「PLAYTOSTAR 实况起点」继续由打包脚本按自有品牌放行；第三方品牌词校验不放松。
+8. 后端为共享服务端，本轮无新增 iOS 专属后端需求；安卓 1.66970 / c151 的后端与静态资源保持在线可用。
+
+三、iOS 工程文件变更
+- ios/App/App.xcodeproj/project.pbxproj：CURRENT_PROJECT_VERSION 86→87（Debug/Release 两处）；MARKETING_VERSION 1.66969→1.66970（两处）。
+- mobile/codemagic.yaml：默认 IOS_BUILD_NO 86→87，补充 c86/c87 版本沿革注释；ASC 集成名 CODEMAGICPLAYTOSTAR 保持不变。
+- 共享前端：自 c86 起合入 52ebc94、73f69d6、a2a2aff、7f7f086、541dda9、457016d、78713e5 的球员对比页、全屏加载、分享横图改版与版本兜底等全部更新。
+- iOS 原生代码（AppDelegate、WechatSharePlugin、WechatAuthPlugin 等）本轮无新增改动，沿用上一 iOS 版代码；只更新版本号与内置前端。
+
+四、用户侧操作
+1. 本包已由助手按授权覆盖到 D:\github\playtostar\playtostarforios 并 push GitHub（保留 .git，先同步远端再覆盖提交）。
+2. 服务器已创建 c87 安全模式文件（本次为放开状态 {"safeMode": false}），公网回读确认 HTTP 200；审核期再按需改 true。
+3. Codemagic 触发 iOS Release 构建（默认 c87，MARKETING_VERSION 1.66970）。若 c87 已被 ASC 占用，需要重新打包 c88 并同步安全模式文件为 c88，不要只改 Codemagic 变量。
+4. 上传 App Store Connect → TestFlight 真机回归重点：
+   - 版本展示 1.66970；球员对比属性页身高/加载方案点数/字号与行距、全屏加载画面；
+   - 球员详情分享横图：行距、窄边框、无顶部品牌字、水印文字/logo、进攻防守箭头图标与去灰配色；
+   - 首页热门球员、最新卡包自动轮播、球员对比选择页卡面内名字等既有修复保持正常；
+   - 国际服 7 稀有箱式卡包 250 人、抽空必须重置逻辑正常；
+   - 切换 c87 安全模式开关生效（占位/真实卡面）；保存图片到相册、微信登录、Apple 登录正常；
+   - 个人中心无「创作授权」入口。
